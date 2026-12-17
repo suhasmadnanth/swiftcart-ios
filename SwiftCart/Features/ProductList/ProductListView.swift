@@ -11,13 +11,21 @@ struct ProductListView: View {
     
     @State private var viewModel: ProductListViewModel
     
+    private let makeDetailViewModel:
+            (Product) -> ProductDetailViewModel
+    
     private let columns = [
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12)
     ]
     
-    init(viewModel: ProductListViewModel) {
-        _viewModel = State(initialValue: viewModel)
+    init(
+            viewModel: ProductListViewModel,
+            makeDetailViewModel: @escaping
+                (Product) -> ProductDetailViewModel
+        ) {
+            _viewModel = State(initialValue: viewModel)
+            self.makeDetailViewModel = makeDetailViewModel
     }
     
     var body: some View {
@@ -46,14 +54,21 @@ struct ProductListView: View {
             LazyVGrid(columns: columns, spacing: 12) {
                 
                 ForEach(viewModel.products) { product in
-                    ProductCardView(product: product)
-                        .onAppear {
-                            if product.id == viewModel.products.last?.id {
-                                Task {
-                                    await viewModel.loadMoreProducts()
-                                }
+                    NavigationLink {
+                        ProductDetailView(
+                            viewModel: makeDetailViewModel(product)
+                        )
+                    } label: {
+                        ProductCardView(product: product)
+                    }
+                    .buttonStyle(.plain)
+                    .onAppear {
+                        if product.id == viewModel.products.last?.id {
+                            Task {
+                                await viewModel.loadMoreProducts()
                             }
                         }
+                    }
                 }
                 
                 if viewModel.isLoadingMore {

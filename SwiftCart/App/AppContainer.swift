@@ -29,5 +29,14 @@ final class AppContainer {
             repository: productRepository
         )
     }
+    
+    func makeProductDetailViewModel(
+            product: Product
+        ) -> ProductDetailViewModel {
+            ProductDetailViewModel(
+                product: product,
+                repository: productRepository
+            )
+    }
 }
 

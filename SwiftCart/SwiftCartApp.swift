@@ -13,10 +13,15 @@ struct SwiftCartApp: App {
     @State private var container = AppContainer()
 
     var body: some Scene {
-        WindowGroup {
-            ProductListView(
-                viewModel: container.makeProductListViewModel()
-            )
-        }
+            WindowGroup {
+                ProductListView(
+                    viewModel: container.makeProductListViewModel(),
+                    makeDetailViewModel: { product in
+                        container.makeProductDetailViewModel(
+                            product: product
+                        )
+                    }
+                )
+            }
     }
 }
